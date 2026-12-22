@@ -3,6 +3,7 @@ schema_version: 1
 
 context:
   version: "0.1.2"
+  python_check_max: "3.15"
 
 package:
   name: python-sbom-backend
@@ -29,6 +30,8 @@ requirements:
 tests:
   - package_contents:
       strict: true
+      files:
+        - etc/conda/test-files/python-sbom-backend/**
       site_packages:
         - python_sbom_backend/**
         - python_sbom_backend-${{ version }}.dist-info/**
@@ -37,7 +40,29 @@ tests:
       pip_check: true
       python_version:
         - ${{ python_min }}.*
-        - "*"
+        - ${{ python_check_max }}.*
+  - files:
+      source:
+        - pyproject.toml
+        - tests/**
+    requirements:
+      run:
+        - coverage
+        - pytest >=8.4
+        - python ${{ python_min }}.*
+        - pytest-mock >=3.15
+        # backends
+        - flit-core
+        - maturin
+        - meson
+        - pdm
+        - poetry
+        - scikit-build
+        - setuptools
+        - uv-build
+    script:
+      - coverage run --branch --source=python_sbom_backend -m pytest -vv --tb=long --color=yes
+      - coverage report --show-missing --skip-covered --fail-under=100
 
 about:
   summary: Add a software bill of materials to wheels built with your existing Python build backend.
